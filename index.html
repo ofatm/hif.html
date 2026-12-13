@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SACC - نظام متابعة مشروع هيف - المطار</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #475569;
+    --border: #cbd5e1;
+    --sacc-orange: #e67e22;
+    --sacc-green: #58a67d;
+    --blue: #0284c7;
+    --green: #059669;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    margin: 0;
+    padding: 14px;
+    line-height: 1.5;
+  }
+
+  .header-card {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-top: 5px solid var(--sacc-orange);
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+  }
+
+  .brand-area {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-title h1 {
+    margin: 0;
+    font-size: 20px;
+    color: var(--ink);
+  }
+
+  .brand-title p {
+    margin: 3px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .mode-badge {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .mode-view { background: #e2e8f0; color: #334155; }
+  .mode-edit { background: #d1fae5; color: #065f46; }
+
+  .actions-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 8px;
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    color: #fff;
+  }
+
+  .btn-green { background: var(--green); }
+  .btn-blue { background: var(--blue); }
+  .btn-slate { background: #334155; }
+  .btn-orange { background: var(--sacc-orange); }
+  .btn-red { background: #dc2626; }
+
+  .hub-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .hub-card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: right;
+  }
+
+  .hub-card:hover {
+    border-color: var(--blue);
+    transform: translateY(-2px);
+  }
+
+  .hub-card.active {
+    border-color: var(--sacc-orange);
+    background: #fffaf5;
+    box-shadow: 0 4px 12px rgba(230, 126, 34, 0.14);
+  }
+
+  .hub-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+
+  .hub-title {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+
+  .hub-pct {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--sacc-orange);
+  }
+
+  .hub-desc {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .progress-bar {
+    width: 100%;
+    height: 8px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--sacc-green);
+    transition: width 0.3s ease;
+  }
+
+  .box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 18px;
+  }
+
+  .box h2, .box h3 { margin-top: 0; }
+
+  .sub-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+  }
+
+  .sub-btn {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .sub-btn.active {
+    background: var(--blue);
+    color: #fff;
+    border-color: var(--blue);
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 12px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+
+  .c-pending { background: #e2e8f0; color: #1e293b; }
+  .c-progress { background: #fef3c7; color: #92400e; }
+  .c-complete { background: #d1fae5; color: #065f46; }
+
+  .seq-block { margin-bottom: 14px; }
+  .seq-title { font-size: 13px; font-weight: 700; margin-bottom: 6px; color: #1e293b; }
+
+  .seq-track {
+    display: flex;
+    align-items: center;
+    overflow-x: auto;
+    padding: 6px 2px;
+    gap: 6px;
+  }
+
+  .seq-node {
+    min-width: 118px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 8px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .seq-arrow {
+    font-size: 16px;
+    font-weight: 700;
+    color: #475569;
+    flex-shrink: 0;
+  }
+
+  .quick-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    padding: 12px;
+    border-radius: 10px;
+    margin-bottom: 14px;
+  }
+
+  .quick-bar label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .quick-bar select, .quick-bar input, .quick-bar button {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .save-toast {
+    display: inline-block;
+    margin-right: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--green);
+  }
+
+  .table-wrap { overflow-x: auto; display: none; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { border: 1px solid var(--border); padding: 7px 8px; text-align: center; white-space: nowrap; }
+  th { background: #f1f5f9; font-weight: 700; }
+  .step-cell { font-weight: 700; user-select: none; }
+  .editable { cursor: pointer; }
+
+  .cards-list { display: grid; grid-template-columns: 1fr; gap: 12px; }
+
+  .item-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    background: #fff;
+  }
+
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+
+  .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+
+  .card-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+
+  .mini-btn {
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: var(--ink);
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .mini-save {
+    background: var(--green);
+    color: #fff;
+    border-color: var(--green);
+  }
+
+  .steps-grid { display: grid; grid-template-columns: 1fr; gap: 6px; }
+
+  @media (min-width: 540px) {
+    .steps-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .step-pill {
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 6px 8px;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .daily-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 14px;
+  }
+
+  .daily-meta input[type="date"] {
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-weight: 700;
+  }
+
+  .daily-text-box {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    white-space: pre-line;
+    font-size: 14px;
+    line-height: 1.8;
+    margin-bottom: 14px;
+  }
+
+  .daily-editor {
+    width: 100%;
+    min-height: 190px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 10px;
+  }
+
+  .overall-banner {
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    color: #fff;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .full-site-print-sheet {
+    display: none;
+  }
+
+  .chart-row {
+    margin-bottom: 12px;
+  }
+
+  .chart-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .chart-track {
+    width: 100%;
+    height: 14px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .chart-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--sacc-orange), var(--sacc-green));
+  }
+
+  .hidden { display: none !important; }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.65);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 999;
+  }
+
+  .modal-card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 20px;
+    width: 100%;
+    max-width: 360px;
+    border: 1px solid var(--border);
+  }
+
+  .modal-card h3 { margin-top: 0; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .field input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 15px;
+    direction: ltr;
+  }
+
+  .auth-err {
+    color: #dc2626;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  @media (min-width: 900px) {
+    .table-wrap { display: block; }
+    .cards-list { display: none; }
+  }
+
+  @media print {
+    .actions-row, .hub-grid, .sub-tabs, .quick-bar, .mini-btn, .card-actions, .mode-badge, .daily-editor-wrap, #workspaceBox { display: none !important; }
+    body.print-whole-site .full-site-print-sheet { display: block !important; }
+    body:not(.print-whole-site) #workspaceBox { display: block !important; }
+    .table-wrap { display: block !important; }
+    .cards-list { display: none !important; }
+    .seq-track { flex-wrap: wrap; overflow: visible; }
+    body { background: #fff; padding: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header-card">
+  <div class="brand-area">
+    <svg width="60" height="70" viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg" aria-label="SACC Logo">
+      <g transform="translate(60,52)">
+        <path d="M-36,-22 A42,42 0 0,1 32,-27 A48,48 0 0,0 -24,-10 Z" fill="#e67e22"/>
+        <path d="M-24,-10 A48,48 0 0,1 32,-27 L24,-14 A34,34 0 0,0 -16,-2 Z" fill="#f39c12"/>
+        <path d="M24,-14 A34,34 0 0,1 38,18 A42,42 0 0,0 32,-27 Z" fill="#82c09a"/>
+        <path d="M38,18 A42,42 0 0,1 -18,38 A48,48 0 0,0 26,12 Z" fill="#f4c44e"/>
+        <path d="M-18,38 A48,48 0 0,1 -38,-14 A34,34 0 0,0 -10,24 Z" fill="#68a691"/>
+        <path d="M-38,-14 A34,34 0 0,1 -36,-22 L-24,-10 A28,28 0 0,0 -24,12 Z" fill="#5c9ead"/>
+      </g>
+      <text x="60" y="128" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="28" letter-spacing="4" fill="#57534e">SACC</text>
+    </svg>
+    <div class="brand-title">
+      <h1>مشروع: هيف - المطار</h1>
+      <p>شركة الأنظمة المتميزة ساك المحدودة (SACC)</p>
+      <span id="modeBadge" class="mode-badge mode-view">وضع المشاهدة فقط</span>
+    </div>
+  </div>
+
+  <div class="actions-row">
+    <button id="loginOpenBtn" class="btn btn-orange" onclick="openLogin()">دخول التعديل</button>
+    <button id="logoutBtn" class="btn btn-red hidden" onclick="logout()">خروج</button>
+    <button id="exportHtmlBtn" class="btn btn-green hidden" onclick="exportSeededHTML()">تصدير نسخة HTML بالداتا</button>
+    <button class="btn btn-blue" onclick="printWholeSite()">طباعة حالة الموقع ككل</button>
+    <button class="btn btn-slate" onclick="window.print()">طباعة القسم الحالي</button>
+  </div>
+</div>
+
+<div class="hub-grid" id="hubGrid"></div>
+<div class="box" id="workspaceBox"></div>
+<div class="box full-site-print-sheet" id="wholeSiteSheet"></div>
+
+<div id="loginModal" class="modal-backdrop hidden">
+  <div class="modal-card">
+    <h3>تسجيل دخول المشرف</h3>
+    <div class="field">
+      <label>اسم المستخدم</label>
+      <input type="text" id="userInput" autocomplete="username">
+    </div>
+    <div class="field">
+      <label>كلمة المرور</label>
+      <input type="password" id="passInput" autocomplete="current-password">
+    </div>
+    <div id="authErr" class="auth-err hidden"></div>
+    <div class="actions-row">
+      <button class="btn btn-blue" onclick="submitLogin()">دخول</button>
+      <button class="btn btn-slate" onclick="closeLogin()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<script id="embeddedStateScript" type="application/json">null</script>
+<script>
+const STORAGE_KEY = "sacc_haif_airport_v11";
+const OWNER_USER = "SaccSanoufi";
+const OWNER_PASS = "12345";
+const DAILY_AUTHOR = "م. عبدالرحمن";
+
+function isAuthorizedEditor() {
+  return sessionStorage.getItem("sacc_auth_ok") === "1";
+}
+
+function getTodayISO() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+let selectedReportDate = getTodayISO();
+let activeCategory = "";
+let dailyUnlocked = false;
+let lastSaveMessage = "";
+let activeSubTab = {
+  power_cat: "power",
+  fiber_cat: "fiber_trench",
+  cdb_cat: "cdb"
+};
+
+const statuses = ["pending", "progress", "complete"];
+const statusAr = {
+  pending: "لم يبدأ",
+  progress: "جاري العمل",
+  complete: "مكتمل"
+};
+
+const powerSteps = [
+  "قص الترنش", "الحفر", "تسليم القاع", "دك القاع",
+  "رمل فرش 20 سم", "سحب الكابلات", "رمل تغطية 20 سم", "شريط الحماية",
+  "الردم - الطبقة الأولى", "الردم - الطبقة الثانية", "الردم - الطبقة الثالثة", "الأسفلت"
+];
+
+const fiberTrenchSteps = [
+  "قص الترنش", "الحفر", "تسليم القاع", "دك القاع",
+  "رمل فرش", "سحب الكابلات", "سحب الفايبر", "طبقة الحماية الثانية / الرمل 20 سم",
+  "شريط الحماية", "الردم - الطبقة الأولى", "الردم - الطبقة الثانية", "الردم - الطبقة الثالثة", "الأسفلت"
+];
+
+const manholeSteps = [
+  "القص", "الحفر", "تسليم القاع", "دك القاع",
+  "البلندينغ", "الحديد", "الصب الأساسي",
+  "الردم - الطبقة الأولى", "الردم - الطبقة الثانية", "الردم - الطبقة الثالثة", "تركيب الغطاء والأسفلت"
+];
+
+const jointSteps = [
+  "القص", "الحفر", "تسليم القاع", "دك القاع",
+  "البلندينغ", "البناء", "التجهيز للحام", "التأريض",
+  "الردم - الطبقة الأولى", "الردم - الطبقة الثانية", "الردم - الطبقة الثالثة", "الأسفلت"
+];
+
+const linkBoxSteps = [
+  "القص", "الحفر", "تسليم القاع", "دك القاع",
+  "البلندينغ", "التركيب والتثبيت", "الربط والتأريض",
+  "الردم - الطبقة الأولى", "الردم - الطبقة الثانية", "الردم - الطبقة الثالثة", "الإغلاق والأسفلت"
+];
+
+const cdbSteps = [
+  "القص", "الحفر", "تسليم القاع", "دك القاع",
+  "البلندينغ", "الحديد", "الصب الأساسي",
+  "الردم - الطبقة الأولى", "الردم - الطبقة الثانية", "الردم - الطبقة الثالثة", "الأسفلت"
+];
+
+const powerA = ["16-17 A", "17-18 A", "18-19 A", "19-20 A", "20-21 A", "21-22 A", "22-23 A", "23-24 A", "24-25 A", "25-26 A"];
+const powerB = ["16-17 B", "17-18 B", "18-19 B", "19-20 B", "20-21 B", "21-22 B", "22-23 B", "23-24 B", "24-25 B", "25-26 B"];
+const powerItems = [...powerA, ...powerB];
+
+const fiberTrenchItems = [
+  "من MH-27 إلى MH-28", "من MH-28 إلى MH-29", "من MH-29 إلى MH-30",
+  "من MH-30 إلى MH-31", "من MH-31 إلى MH-32", "من MH-32 إلى MH-33",
+  "من MH-33 إلى MH-34", "من MH-34 إلى MH-35", "من MH-35 إلى MH-36"
+];
+
+const manholeItems = [
+  "MH-27", "MH-28", "MH-29", "MH-30", "MH-31",
+  "MH-32", "MH-33", "MH-34", "MH-35", "MH-36"
+];
+
+const jointItems = (() => {
+  const list = [];
+  for (let i = 16; i <= 26; i++) {
+    list.push(`J-${i}A`);
+    list.push(`J-${i}B`);
+  }
+  return list;
+})();
+
+const linkBoxItems = (() => {
+  const list = [];
+  for (let i = 16; i <= 26; i++) {
+    list.push(`LB-${i}A`);
+    list.push(`LB-${i}B`);
+  }
+  return list;
+})();
+
+const cdbItems = ["CDB-16", "CDB-17", "CDB-19", "CDB-21", "CDB-23"];
+
+const sectionsMeta = {
+  power: { title: "ترنشات الباور", items: powerItems, steps: powerSteps },
+  joints: { title: "الجوينتات", items: jointItems, steps: jointSteps },
+  linkboxes: { title: "اللينك بوكسات", items: linkBoxItems, steps: linkBoxSteps },
+  fiber_trench: { title: "ترنش الفايبر (من → إلى)", items: fiberTrenchItems, steps: fiberTrenchSteps },
+  manholes: { title: "المناهل بحد ذاتها", items: manholeItems, steps: manholeSteps },
+  cdb: { title: "قواعد CDB", items: cdbItems, steps: cdbSteps }
+};
+
+let db = { items: {}, customDaily: {} };
+
+function makeDefaultDB() {
+  const items = {};
+  Object.entries(sectionsMeta).forEach(([secKey, meta]) => {
+    items[secKey] = {};
+    meta.items.forEach(name => {
+      items[secKey][name] = meta.steps.map(() => ({ status: "pending", date: "" }));
+    });
+  });
+  return { items, customDaily: {} };
+}
+
+function normalizeState(parsed) {
+  const fresh = makeDefaultDB();
+  if (!parsed || typeof parsed !== "object") return fresh;
+  Object.keys(fresh.items).forEach(secKey => {
+    Object.keys(fresh.items[secKey]).forEach(item => {
+      const arr = parsed?.items?.[secKey]?.[item];
+      if (Array.isArray(arr) && arr.length === fresh.items[secKey][item].length) {
+        fresh.items[secKey][item] = arr.map(cell => ({
+          status: statuses.includes(cell?.status) ? cell.status : "pending",
+          date: typeof cell?.date === "string" ? cell.date : ""
+        }));
+      }
+    });
+  });
+  fresh.customDaily = (parsed.customDaily && typeof parsed.customDaily === "object") ? parsed.customDaily : {};
+  return fresh;
+}
+
+function loadDB() {
+  try {
+    const rawLocal = localStorage.getItem(STORAGE_KEY);
+    if (rawLocal) return normalizeState(JSON.parse(rawLocal));
+
+    const embeddedEl = document.getElementById("embeddedStateScript");
+    if (embeddedEl && embeddedEl.textContent && embeddedEl.textContent.trim() !== "null") {
+      return normalizeState(JSON.parse(embeddedEl.textContent));
+    }
+    return makeDefaultDB();
+  } catch {
+    return makeDefaultDB();
+  }
+}
+
+function saveDB(dateUsed) {
+  if (!isAuthorizedEditor()) return;
+  const activeDate = dateUsed || selectedReportDate || getTodayISO();
+  selectedReportDate = activeDate;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+  lastSaveMessage = `تم الحفظ بتاريخ: ${activeDate}`;
+}
+
+function openLogin() {
+  const errEl = document.getElementById("authErr");
+  errEl.classList.add("hidden");
+  errEl.textContent = "";
+  document.getElementById("userInput").value = "";
+  document.getElementById("passInput").value = "";
+  document.getElementById("loginModal").classList.remove("hidden");
+}
+
+function closeLogin() {
+  document.getElementById("loginModal").classList.add("hidden");
+}
+
+function submitLogin() {
+  const u = document.getElementById("userInput").value.trim();
+  const p = document.getElementById("passInput").value.trim();
+  const errEl = document.getElementById("authErr");
+
+  if (u !== OWNER_USER || p !== OWNER_PASS) {
+    errEl.textContent = "بيانات الدخول غير صحيحة.";
+    errEl.classList.remove("hidden");
+    return;
+  }
+
+  sessionStorage.setItem("sacc_auth_ok", "1");
+  selectedReportDate = getTodayISO();
+  closeLogin();
+  updateAuthUI();
+  renderAll();
+}
+
+function logout() {
+  sessionStorage.removeItem("sacc_auth_ok");
+  updateAuthUI();
+  renderAll();
+}
+
+function updateAuthUI() {
+  const canEdit = isAuthorizedEditor();
+  const badge = document.getElementById("modeBadge");
+  const loginBtn = document.getElementById("loginOpenBtn");
+  const logoutBtn = document.getElementById("logoutBtn");
+  const exportBtn = document.getElementById("exportHtmlBtn");
+
+  if (canEdit) {
+    badge.textContent = `وضع التعديل مفعّل (${OWNER_USER})`;
+    badge.className = "mode-badge mode-edit";
+    loginBtn.classList.add("hidden");
+    logoutBtn.classList.remove("hidden");
+    exportBtn.classList.remove("hidden");
+  } else {
+    badge.textContent = "وضع المشاهدة فقط";
+    badge.className = "mode-badge mode-view";
+    loginBtn.classList.remove("hidden");
+    logoutBtn.classList.add("hidden");
+    exportBtn.classList.add("hidden");
+  }
+}
+
+function exportSeededHTML() {
+  if (!isAuthorizedEditor()) return;
+  const clone = document.documentElement.cloneNode(true);
+  const stateScript = clone.querySelector("#embeddedStateScript");
+  if (stateScript) {
+    stateScript.textContent = JSON.stringify(db);
+  }
+  const htmlContent = "<!DOCTYPE html>\n" + clone.outerHTML;
+  const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "sacc-haif-airport-backup.html";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function calcPercent(secKeys) {
+  let total = 0;
+  let score = 0;
+  secKeys.forEach(secKey => {
+    sectionsMeta[secKey].items.forEach(item => {
+      db.items[secKey][item].forEach(entry => {
+        total += 1;
+        if (entry.status === "complete") score += 1;
+        else if (entry.status === "progress") score += 0.5;
+      });
+    });
+  });
+  return total ? Math.round((score / total) * 100) : 0;
+}
+
+function renderHub() {
+  const overallPct = calcPercent(Object.keys(sectionsMeta));
+  const powerPct = calcPercent(["power", "joints", "linkboxes"]);
+  const fiberPct = calcPercent(["fiber_trench", "manholes"]);
+  const cdbPct = calcPercent(["cdb"]);
+
+  const cards = [
+    {
+      id: "daily",
+      title: "التقرير اليومي",
+      pct: overallPct,
+      desc: "خيار مستقل • لا تُعرض الداتا إلا بعد الدخول عليه"
+    },
+    {
+      id: "power_cat",
+      title: "كابلات الباور",
+      pct: powerPct,
+      desc: "ترنشات الباور (A/B) • الجوينتات • اللينك بوكسات"
+    },
+    {
+      id: "fiber_cat",
+      title: "كابلات الفايبر",
+      pct: fiberPct,
+      desc: "ترنش الفايبر (من → إلى) • المناهل بحد ذاتها"
+    },
+    {
+      id: "cdb_cat",
+      title: "قواعد سي دي بي (CDB)",
+      pct: cdbPct,
+      desc: "قواعد CDB المحددة (16، 17، 19، 21، 23)"
+    }
+  ];
+
+  document.getElementById("hubGrid").innerHTML = cards.map(c => `
+    <div class="hub-card ${activeCategory === c.id ? "active" : ""}" onclick="selectCategory('${c.id}')">
+      <div class="hub-top">
+        <span class="hub-title">${c.title}</span>
+        <span class="hub-pct">${c.pct}%</span>
+      </div>
+      <div class="hub-desc">${c.desc}</div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${c.pct}%"></div></div>
+    </div>
+  `).join("");
+}
+
+function selectCategory(catId) {
+  activeCategory = catId;
+  if (catId === "daily") {
+    dailyUnlocked = true;
+  }
+  renderAll();
+}
+
+function selectSubTab(catId, tabKey) {
+  activeSubTab[catId] = tabKey;
+  renderWorkspace();
+}
+
+function itemOverall(arr) {
+  if (arr.every(x => x.status === "complete")) return "complete";
+  if (arr.some(x => x.status === "progress" || x.status === "complete")) return "progress";
+  return "pending";
+}
+
+function getEffectiveDate(secKey) {
+  const inp = document.getElementById(`qDate_${secKey}`);
+  const val = inp && inp.value ? inp.value : (selectedReportDate || getTodayISO());
+  selectedReportDate = val;
+  return val;
+}
+
+function cycleStep(secKey, item, idx) {
+  if (!isAuthorizedEditor()) return;
+  const effDate = getEffectiveDate(secKey);
+  const cell = db.items[secKey][item][idx];
+  const next = statuses[(statuses.indexOf(cell.status) + 1) % statuses.length];
+  cell.status = next;
+  cell.date = next === "pending" ? "" : effDate;
+  saveDB(effDate);
+  renderAll();
+}
+
+function setAllItem(secKey, item, st) {
+  if (!isAuthorizedEditor()) return;
+  const effDate = getEffectiveDate(secKey);
+  db.items[secKey][item] = db.items[secKey][item].map(() => ({
+    status: st,
+    date: st === "pending" ? "" : effDate
+  }));
+  saveDB(effDate);
+  renderAll();
+}
+
+function saveRecordNow(secKey) {
+  if (!isAuthorizedEditor()) return;
+  const effDate = getEffectiveDate(secKey);
+  saveDB(effDate);
+  renderAll();
+}
+
+function buildQuickBar(secKey) {
+  if (!isAuthorizedEditor()) return "";
+  const meta = sectionsMeta[secKey];
+  const optsItems = meta.items.map((x, i) => `<option value="${i}">${x}</option>`).join("");
+  const optsSteps = meta.steps.map((s, i) => `<option value="${i}" ${i === meta.steps.length - 1 ? "selected" : ""}>حتى: ${s}</option>`).join("");
+
+  return `
+    <div class="quick-bar">
+      <div>
+        <label>من</label>
+        <select id="qFrom_${secKey}">${optsItems}</select>
+      </div>
+      <div>
+        <label>إلى</label>
+        <select id="qTo_${secKey}">${meta.items.map((x, i) => `<option value="${i}" ${i === meta.items.length - 1 ? "selected" : ""}>${x}</option>`).join("")}</select>
+      </div>
+      <div>
+        <label>تطبيق حتى خطوة</label>
+        <select id="qStep_${secKey}">${optsSteps}</select>
+      </div>
+      <div>
+        <label>الحالة</label>
+        <select id="qStatus_${secKey}">
+          <option value="complete">مكتمل</option>
+          <option value="progress">جاري العمل</option>
+          <option value="pending">لم يبدأ</option>
+        </select>
+      </div>
+      <div>
+        <label>تاريخ التسجيل (الحديث تلقائياً)</label>
+        <input type="date" id="qDate_${secKey}" value="${selectedReportDate}" onchange="selectedReportDate = this.value || getTodayISO(); this.value = selectedReportDate;">
+      </div>
+      <div>
+        <label>تنفيذ وحفظ</label>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-blue" onclick="applyQuick('${secKey}')">تطبيق</button>
+          <button class="btn btn-green" onclick="saveRecordNow('${secKey}')">حفظ</button>
+        </div>
+      </div>
+    </div>
+    ${lastSaveMessage ? `<div style="margin-bottom:10px;"><span class="save-toast">${lastSaveMessage}</span></div>` : ""}
+  `;
+}
+
+function applyQuick(secKey) {
+  if (!isAuthorizedEditor()) return;
+  const effDate = getEffectiveDate(secKey);
+  const i1 = Number(document.getElementById(`qFrom_${secKey}`).value);
+  const i2 = Number(document.getElementById(`qTo_${secKey}`).value);
+  const maxStep = Number(document.getElementById(`qStep_${secKey}`).value);
+  const st = document.getElementById(`qStatus_${secKey}`).value;
+
+  const start = Math.min(i1, i2);
+  const end = Math.max(i1, i2);
+  const items = sectionsMeta[secKey].items;
+
+  for (let i = start; i <= end; i++) {
+    const arr = db.items[secKey][items[i]];
+    for (let s = 0; s <= maxStep; s++) {
+      arr[s].status = st;
+      arr[s].date = st === "pending" ? "" : effDate;
+    }
+  }
+  saveDB(effDate);
+  renderAll();
+}
+
+function buildTrack(title, secKey, items) {
+  const nodes = items.map((item, idx) => {
+    const arr = db.items[secKey][item];
+    const st = itemOverall(arr);
+    const pct = Math.round((arr.filter(x => x.status === "complete").length / arr.length) * 100);
+    const arrow = idx < items.length - 1 ? `<span class="seq-arrow">←</span>` : "";
+    return `
+      <div class="seq-node c-${st}">
+        <div>${item}</div>
+        <div>${statusAr[st]} (${pct}%)</div>
+      </div>
+      ${arrow}
+    `;
+  }).join("");
+
+  return `
+    <div class="seq-block">
+      <div class="seq-title">${title}</div>
+      <div class="seq-track">${nodes}</div>
+    </div>
+  `;
+}
+
+function buildSectionHTML(secKey) {
+  const canEdit = isAuthorizedEditor();
+  const meta = sectionsMeta[secKey];
+
+  const ths = [
+    "البند",
+    ...meta.steps,
+    "الإنجاز",
+    ...(canEdit ? ["إجراء وحفظ"] : [])
+  ].map(h => `<th>${h}</th>`).join("");
+
+  const rows = meta.items.map(item => {
+    const arr = db.items[secKey][item];
+    const st = itemOverall(arr);
+    const pct = Math.round((arr.filter(x => x.status === "complete").length / arr.length) * 100);
+    const tds = arr.map((entry, idx) =>
+      `<td class="step-cell c-${entry.status} ${canEdit ? "editable" : ""}" onclick="cycleStep('${secKey}', '${item}', ${idx})">${statusAr[entry.status]}</td>`
+    ).join("");
+
+    const actionTd = canEdit ? `
+      <td>
+        <button class="mini-btn" onclick="setAllItem('${secKey}', '${item}', 'complete')">إكمال الكل</button>
+        <button class="mini-btn" onclick="setAllItem('${secKey}', '${item}', 'pending')">تصفير</button>
+        <button class="mini-btn mini-save" onclick="saveRecordNow('${secKey}')">حفظ</button>
+      </td>` : "";
+
+    return `
+      <tr>
+        <td><strong>${item}</strong></td>
+        ${tds}
+        <td class="c-${st}"><strong>${pct}%</strong></td>
+        ${actionTd}
+      </tr>
+    `;
+  }).join("");
+
+  const cards = meta.items.map(item => {
+    const arr = db.items[secKey][item];
+    const st = itemOverall(arr);
+    const pct = Math.round((arr.filter(x => x.status === "complete").length / arr.length) * 100);
+
+    const pills = meta.steps.map((stepName, idx) => {
+      const val = arr[idx].status;
+      return `
+        <div class="step-pill c-${val} ${canEdit ? "editable" : ""}" onclick="cycleStep('${secKey}', '${item}', ${idx})">
+          <span>${stepName}</span>
+          <span>${statusAr[val]}</span>
+        </div>
+      `;
+    }).join("");
+
+    const cardBtns = canEdit ? `
+      <div class="card-actions">
+        <button class="mini-btn" onclick="setAllItem('${secKey}', '${item}', 'complete')">إكمال الكل</button>
+        <button class="mini-btn" onclick="setAllItem('${secKey}', '${item}', 'progress')">جاري العمل</button>
+        <button class="mini-btn" onclick="setAllItem('${secKey}', '${item}', 'pending')">لم يبدأ</button>
+        <button class="mini-btn mini-save" onclick="saveRecordNow('${secKey}')">حفظ</button>
+      </div>` : "";
+
+    return `
+      <div class="item-card">
+        <div class="card-head">
+          <strong>${item} (${pct}%)</strong>
+          <span class="badge c-${st}">${statusAr[st]}</span>
+        </div>
+        ${cardBtns}
+        <div class="steps-grid">${pills}</div>
+      </div>
+    `;
+  }).join("");
+
+  return `
+    ${buildQuickBar(secKey)}
+    <div class="table-wrap">
+      <table>
+        <thead><tr>${ths}</tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+    <div class="cards-list">${cards}</div>
+  `;
+}
+
+function generateAutoDailyLines(dateStr) {
+  const lines = [];
+  Object.entries(sectionsMeta).forEach(([secKey, meta]) => {
+    meta.items.forEach(item => {
+      const arr = db.items[secKey][item];
+      arr.forEach((entry, idx) => {
+        if (entry.status !== "pending" && entry.date === dateStr) {
+          const verb = entry.status === "complete" ? "تم" : "جاري العمل ع";
+          lines.push(`- ${verb} ${meta.steps[idx]} (${item})`);
+        }
+      });
+    });
+  });
+  return lines.length ? lines.join("\n") : "- لا توجد بنود مسجلة في هذا التاريخ بعد";
+}
+
+function saveDailyText() {
+  if (!isAuthorizedEditor()) return;
+  const dateInp = document.getElementById("dailyDateInput");
+  const effDate = dateInp && dateInp.value ? dateInp.value : (selectedReportDate || getTodayISO());
+  const ta = document.getElementById("dailyTextEditor");
+  if (!ta) return;
+  db.customDaily[effDate] = ta.value;
+  saveDB(effDate);
+  renderWorkspace();
+}
+
+function resetDailyTextToAuto() {
+  if (!isAuthorizedEditor()) return;
+  const dateInp = document.getElementById("dailyDateInput");
+  const effDate = dateInp && dateInp.value ? dateInp.value : (selectedReportDate || getTodayISO());
+  delete db.customDaily[effDate];
+  saveDB(effDate);
+  renderWorkspace();
+}
+
+function buildDailyHTML() {
+  if (!dailyUnlocked) {
+    return `
+      <div style="text-align:center;padding:24px;">
+        <h3>التقرير اليومي مخفي حتى الدخول عليه</h3>
+        <p style="color:#475569;">اضغط على الزر بالأسفل لفتح وعرض نص التقرير اليومي للتاريخ المحدد.</p>
+        <button class="btn btn-blue" onclick="dailyUnlocked=true; renderWorkspace();">الدخول إلى التقرير اليومي</button>
+      </div>
+    `;
+  }
+
+  const canEdit = isAuthorizedEditor();
+  const overallPct = calcPercent(Object.keys(sectionsMeta));
+  const autoText = generateAutoDailyLines(selectedReportDate);
+  const currentText = Object.prototype.hasOwnProperty.call(db.customDaily, selectedReportDate)
+    ? db.customDaily[selectedReportDate]
+    : autoText;
+
+  const editorBlock = canEdit ? `
+    <div class="daily-editor-wrap" style="margin-top:16px;">
+      <h3>تعديل أو كتابة نص التقرير اليومي بحرية (${selectedReportDate})</h3>
+      <textarea id="dailyTextEditor" class="daily-editor">${currentText}</textarea>
+      <div class="actions-row">
+        <button class="btn btn-green" onclick="saveDailyText()">حفظ التقرير</button>
+        <button class="btn btn-slate" onclick="resetDailyTextToAuto()">إعادة توليد من أعمال اليوم</button>
+      </div>
+    </div>
+  ` : "";
+
+  return `
+    <div class="overall-banner">
+      <div>
+        <div style="font-size:13px;opacity:0.85;">نسبة الإنجاز الكلية لمشروع هيف - المطار</div>
+        <div style="font-size:26px;font-weight:800;">${overallPct}%</div>
+      </div>
+      <div style="font-size:14px;font-weight:700;">مُعد التقرير اليومي: ${DAILY_AUTHOR}</div>
+    </div>
+
+    <div class="daily-meta">
+      <div>
+        <label style="font-weight:700;margin-left:8px;">تاريخ التقرير اليومي:</label>
+        <input type="date" id="dailyDateInput" value="${selectedReportDate}" onchange="selectedReportDate = this.value || getTodayISO(); renderAll();">
+        ${lastSaveMessage ? `<span class="save-toast">${lastSaveMessage}</span>` : ""}
+      </div>
+      <button class="mini-btn" onclick="dailyUnlocked=false; renderWorkspace();">إخفاء الداتا</button>
+    </div>
+
+    <h3>نص التقرير اليومي (${selectedReportDate}) — إعداد ${DAILY_AUTHOR}</h3>
+    <div class="daily-text-box">${currentText}</div>
+    ${editorBlock}
+  `;
+}
+
+function renderWholeSiteSheet() {
+  const overallPct = calcPercent(Object.keys(sectionsMeta));
+  const bars = Object.entries(sectionsMeta).map(([secKey, meta]) => {
+    const pct = calcPercent([secKey]);
+    return `
+      <div class="chart-row">
+        <div class="chart-label"><span>${meta.title}</span><span>${pct}%</span></div>
+        <div class="chart-track"><div class="chart-fill" style="width:${pct}%"></div></div>
+      </div>
+    `;
+  }).join("");
+
+  const dailyText = Object.prototype.hasOwnProperty.call(db.customDaily, selectedReportDate)
+    ? db.customDaily[selectedReportDate]
+    : generateAutoDailyLines(selectedReportDate);
+
+  document.getElementById("wholeSiteSheet").innerHTML = `
+    <div class="overall-banner">
+      <div>
+        <div style="font-size:13px;opacity:0.85;">حالة الموقع ككل — مشروع هيف - المطار (SACC)</div>
+        <div style="font-size:28px;font-weight:800;">${overallPct}%</div>
+      </div>
+      <div style="font-size:13px;font-weight:700;">التاريخ: ${selectedReportDate} • إعداد: ${DAILY_AUTHOR}</div>
+    </div>
+
+    <h3>مخطط نسب الإنجاز حسب الأقسام</h3>
+    ${bars}
+
+    <h3 style="margin-top:20px;">الرسوم التسلسلية لكامل الموقع</h3>
+    <div class="legend">
+      <span><i class="dot c-pending"></i> لم يبدأ</span>
+      <span><i class="dot c-progress"></i> جاري العمل</span>
+      <span><i class="dot c-complete"></i> مكتمل</span>
+    </div>
+    ${buildTrack("مسار الباور - دائرة A", "power", powerA)}
+    ${buildTrack("مسار الباور - دائرة B", "power", powerB)}
+    ${buildTrack("ترنش الفايبر (من → إلى)", "fiber_trench", fiberTrenchItems)}
+    ${buildTrack("المناهل بحد ذاتها", "manholes", manholeItems)}
+    ${buildTrack("اللينك بوكسات", "linkboxes", linkBoxItems)}
+    ${buildTrack("قواعد CDB المحددة", "cdb", cdbItems)}
+
+    <h3 style="margin-top:20px;">التقرير اليومي (${selectedReportDate})</h3>
+    <div class="daily-text-box">${dailyText}</div>
+  `;
+}
+
+function printWholeSite() {
+  renderWholeSiteSheet();
+  document.body.classList.add("print-whole-site");
+  window.print();
+  setTimeout(() => {
+    document.body.classList.remove("print-whole-site");
+  }, 500);
+}
+
+function renderWorkspace() {
+  const box = document.getElementById("workspaceBox");
+
+  if (!activeCategory) {
+    box.innerHTML = `
+      <div style="text-align:center;padding:20px;color:#475569;">
+        اختر من البطاقات بالأعلى: <strong>التقرير اليومي</strong> أو <strong>كابلات الباور</strong> أو <strong>كابلات الفايبر</strong> أو <strong>قواعد سي دي بي (CDB)</strong> لعرض التفاصيل.
+      </div>
+    `;
+    return;
+  }
+
+  if (activeCategory === "daily") {
+    box.innerHTML = buildDailyHTML();
+    return;
+  }
+
+  if (activeCategory === "power_cat") {
+    const sub = activeSubTab.power_cat;
+    const tabs = `
+      <div class="sub-tabs">
+        <button class="sub-btn ${sub === "power" ? "active" : ""}" onclick="selectSubTab('power_cat','power')">ترنشات الباور</button>
+        <button class="sub-btn ${sub === "joints" ? "active" : ""}" onclick="selectSubTab('power_cat','joints')">الجوينتات</button>
+        <button class="sub-btn ${sub === "linkboxes" ? "active" : ""}" onclick="selectSubTab('power_cat','linkboxes')">اللينك بوكسات</button>
+        <button class="sub-btn ${sub === "seq" ? "active" : ""}" onclick="selectSubTab('power_cat','seq')">الرسم التسلسلي للباور</button>
+      </div>
+    `;
+    const body = sub === "seq"
+      ? `<div class="legend"><span><i class="dot c-pending"></i> لم يبدأ</span><span><i class="dot c-progress"></i> جاري العمل</span><span><i class="dot c-complete"></i> مكتمل</span></div>` +
+        buildTrack("مسار الباور - دائرة A", "power", powerA) +
+        buildTrack("مسار الباور - دائرة B", "power", powerB) +
+        buildTrack("اللينك بوكسات", "linkboxes", linkBoxItems)
+      : buildSectionHTML(sub);
+
+    box.innerHTML = `<h2>كابلات الباور</h2>${tabs}${body}`;
+    return;
+  }
+
+  if (activeCategory === "fiber_cat") {
+    const sub = activeSubTab.fiber_cat;
+    const tabs = `
+      <div class="sub-tabs">
+        <button class="sub-btn ${sub === "fiber_trench" ? "active" : ""}" onclick="selectSubTab('fiber_cat','fiber_trench')">ترنش الفايبر (من → إلى)</button>
+        <button class="sub-btn ${sub === "manholes" ? "active" : ""}" onclick="selectSubTab('fiber_cat','manholes')">المناهل بحد ذاتها</button>
+        <button class="sub-btn ${sub === "seq" ? "active" : ""}" onclick="selectSubTab('fiber_cat','seq')">الرسم التسلسلي للفايبر</button>
+      </div>
+    `;
+    const body = sub === "seq"
+      ? `<div class="legend"><span><i class="dot c-pending"></i> لم يبدأ</span><span><i class="dot c-progress"></i> جاري العمل</span><span><i class="dot c-complete"></i> مكتمل</span></div>` +
+        buildTrack("ترنش الفايبر (من → إلى)", "fiber_trench", fiberTrenchItems) +
+        buildTrack("المناهل بحد ذاتها", "manholes", manholeItems)
+      : buildSectionHTML(sub);
+
+    box.innerHTML = `<h2>كابلات الفايبر والمناهل</h2>${tabs}${body}`;
+    return;
+  }
+
+  if (activeCategory === "cdb_cat") {
+    const sub = activeSubTab.cdb_cat;
+    const tabs = `
+      <div class="sub-tabs">
+        <button class="sub-btn ${sub === "cdb" ? "active" : ""}" onclick="selectSubTab('cdb_cat','cdb')">جدول قواعد CDB</button>
+        <button class="sub-btn ${sub === "seq" ? "active" : ""}" onclick="selectSubTab('cdb_cat','seq')">الرسم التسلسلي لـ CDB</button>
+      </div>
+    `;
+    const body = sub === "seq"
+      ? `<div class="legend"><span><i class="dot c-pending"></i> لم يبدأ</span><span><i class="dot c-progress"></i> جاري العمل</span><span><i class="dot c-complete"></i> مكتمل</span></div>` +
+        buildTrack("قواعد CDB المحددة", "cdb", cdbItems)
+      : buildSectionHTML("cdb");
+
+    box.innerHTML = `<h2>قواعد سي دي بي (CDB)</h2>${tabs}${body}`;
+  }
+}
+
+function renderAll() {
+  renderHub();
+  renderWorkspace();
+  renderWholeSiteSheet();
+}
+
+db = loadDB();
+updateAuthUI();
+renderAll();
+</script>
+
+</body>
+</html>
